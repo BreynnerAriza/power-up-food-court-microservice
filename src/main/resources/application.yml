@@ -9,9 +9,14 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
@@ -20,3 +25,9 @@ spring:
 app:
   description: "Food Court Microservice API"
   version: "1.0.0"
+
+clients:
+  user-service:
+    url: ${USER_SERVICE_URL}
+    connect-timeout: ${USER_SERVICE_CONNECT_TIMEOUT:3s}
+    read-timeout: ${USER_SERVICE_READ_TIMEOUT:5s}

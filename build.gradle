@@ -35,8 +35,10 @@ dependencies {
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 	testImplementation 'org.mockito:mockito-core'
 	testImplementation 'org.mockito:mockito-junit-jupiter'
+	testImplementation 'org.springframework.security:spring-security-test'
 
 	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.flywaydb:flyway-core'
 
 	implementation "org.mapstruct:mapstruct:${mapstructVersion}"
 	compileOnly "org.projectlombok:lombok:${lombokVersion}"
@@ -54,6 +56,7 @@ def jacocoExclusions = [
 	'**/application/openapi/**',
 	'**/application/dto/**',
 	'**/infrastructure/out/jpa/entity/**',
+	'**/infrastructure/out/gateway/constants/**',
 	'**/domain/constants/**',
 	'**/*MapperImpl.class'
 ]
