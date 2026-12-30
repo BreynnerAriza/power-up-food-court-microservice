@@ -1,6 +1,7 @@
 package com.pragma.powerup.application.handler.impl;
 
 import com.pragma.powerup.application.dto.request.CreateDishRequestDto;
+import com.pragma.powerup.application.dto.request.UpdateDishRequestDto;
 import com.pragma.powerup.application.mapper.IDishRequestMapper;
 import com.pragma.powerup.domain.api.IDishServicePort;
 import com.pragma.powerup.domain.constants.DishConstants;
@@ -44,6 +45,45 @@ class DishHandlerTest {
 
         verify(dishRequestMapper).toDishModel(requestDto);
         verify(dishServicePort).saveDish(mappedModel);
+    }
+
+    @Test
+    @DisplayName("Should map request and update dish when request is valid")
+    void updateDish_ShouldUpdateDish_WhenRequestIsValid() {
+        UpdateDishRequestDto requestDto = new UpdateDishRequestDto(38000, "Nueva descripcion");
+        DishModel mappedModel = new DishModel();
+        mappedModel.setPrice(38000);
+        mappedModel.setDescription("Nueva descripcion");
+
+        when(dishRequestMapper.toDishModel(requestDto)).thenReturn(mappedModel);
+
+        dishHandler.updateDish(1L, requestDto);
+
+        verify(dishRequestMapper).toDishModel(requestDto);
+        verify(dishServicePort).updateDish(1L, mappedModel);
+    }
+
+    @Test
+    @DisplayName("Should propagate exception when service fails on update")
+    void updateDish_ShouldPropagateException_WhenServiceThrowsException() {
+        UpdateDishRequestDto requestDto = new UpdateDishRequestDto(38000, "Nueva descripcion");
+        DishModel mappedModel = new DishModel();
+        mappedModel.setPrice(38000);
+        mappedModel.setDescription("Nueva descripcion");
+        String errorMessage = String.format(DishConstants.ErrorMessages.DISH_NOT_FOUND, 1L);
+
+        when(dishRequestMapper.toDishModel(requestDto)).thenReturn(mappedModel);
+        doThrow(new ResourceNotFoundException(DomainErrorCode.DISH_NOT_FOUND, errorMessage))
+                .when(dishServicePort).updateDish(1L, mappedModel);
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> dishHandler.updateDish(1L, requestDto)
+        );
+
+        assertEquals(errorMessage, exception.getMessage());
+        verify(dishRequestMapper).toDishModel(requestDto);
+        verify(dishServicePort).updateDish(1L, mappedModel);
     }
 
     @Test

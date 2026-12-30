@@ -82,4 +82,9 @@ public class DishModel {
         this.active = true;
     }
 
+    public void updateDetails(Integer price, String description) {
+        this.price = price;
+        this.description = description;
+    }
+
 }

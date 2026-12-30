@@ -36,6 +36,25 @@ public class DishValidator {
         }
     }
 
+    public static void validateUpdateDish(Long dishId, DishModel dish) {
+        List<String> errors = new ArrayList<>();
+
+        if (dishId == null) {
+            errors.add(DishConstants.ErrorMessages.DISH_ID_REQUIRED);
+        }
+
+        if (dish == null) {
+            errors.add(DishConstants.ErrorMessages.DISH_DATA_REQUIRED);
+        } else {
+            validatePrice(dish.getPrice(), errors);
+            validateDescription(dish.getDescription(), errors);
+        }
+
+        if (!errors.isEmpty()) {
+            throw new InvalidDataException(DomainErrorCode.INVALID_DISH_DATA, errors);
+        }
+    }
+
     private static void validateName(String name, List<String> errors) {
         if (isNullOrBlank(name)) {
             errors.add(DishConstants.ErrorMessages.NAME_REQUIRED);

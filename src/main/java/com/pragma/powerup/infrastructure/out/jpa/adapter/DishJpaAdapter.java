@@ -7,6 +7,8 @@ import com.pragma.powerup.infrastructure.out.jpa.mapper.IDishEntityMapper;
 import com.pragma.powerup.infrastructure.out.jpa.repository.IDishRepository;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Optional;
+
 @RequiredArgsConstructor
 public class DishJpaAdapter implements IDishPersistencePort {
 
@@ -17,6 +19,11 @@ public class DishJpaAdapter implements IDishPersistencePort {
     public void saveDish(DishModel dishModel) {
         DishEntity dishEntity = dishEntityMapper.toEntity(dishModel);
         dishRepository.save(dishEntity);
+    }
+
+    @Override
+    public Optional<DishModel> findById(Long id) {
+        return dishRepository.findById(id).map(dishEntityMapper::toModel);
     }
 
 }

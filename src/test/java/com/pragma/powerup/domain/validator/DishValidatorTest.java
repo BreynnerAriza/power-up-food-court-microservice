@@ -189,6 +189,76 @@ class DishValidatorTest {
         assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.RESTAURANT_ID_REQUIRED));
     }
 
+    @Test
+    @DisplayName("Should pass validation when update dish fields are valid")
+    void validateUpdateDish_ShouldNotThrow_WhenDataIsValid() {
+        DishModel dish = new DishModel();
+        dish.setPrice(35000);
+        dish.setDescription("Descripcion actualizada");
+
+        assertDoesNotThrow(() -> DishValidator.validateUpdateDish(1L, dish));
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException when dish ID and dish model are null on update")
+    void validateUpdateDish_ShouldCollectErrors_WhenDishIdAndDishAreNull() {
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> DishValidator.validateUpdateDish(null, null)
+        );
+
+        assertEquals(DomainErrorCode.INVALID_DISH_DATA, exception.getCode());
+        assertEquals(2, exception.getErrors().size());
+        assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.DISH_ID_REQUIRED));
+        assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.DISH_DATA_REQUIRED));
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException when price is null or not positive on update")
+    void validateUpdateDish_ShouldThrowException_WhenPriceIsInvalid() {
+        DishModel nullPriceDish = new DishModel();
+        nullPriceDish.setDescription("Descripcion actualizada");
+
+        InvalidDataException nullPriceException = assertThrows(
+                InvalidDataException.class,
+                () -> DishValidator.validateUpdateDish(1L, nullPriceDish)
+        );
+        assertEquals(DomainErrorCode.INVALID_DISH_DATA, nullPriceException.getCode());
+        assertEquals(1, nullPriceException.getErrors().size());
+        assertTrue(nullPriceException.getErrors().contains(DishConstants.ErrorMessages.PRICE_REQUIRED));
+
+        DishModel zeroPriceDish = new DishModel();
+        zeroPriceDish.setPrice(0);
+        zeroPriceDish.setDescription("Descripcion actualizada");
+
+        InvalidDataException zeroPriceException = assertThrows(
+                InvalidDataException.class,
+                () -> DishValidator.validateUpdateDish(1L, zeroPriceDish)
+        );
+        assertEquals(DomainErrorCode.INVALID_DISH_DATA, zeroPriceException.getCode());
+        assertEquals(1, zeroPriceException.getErrors().size());
+        assertTrue(zeroPriceException.getErrors().contains(DishConstants.ErrorMessages.PRICE_MUST_BE_POSITIVE));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    @DisplayName("Should throw InvalidDataException when description is null, empty, or blank on update")
+    void validateUpdateDish_ShouldThrowException_WhenDescriptionIsNullOrBlank(String description) {
+        DishModel dish = new DishModel();
+        dish.setPrice(35000);
+        dish.setDescription(description);
+
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> DishValidator.validateUpdateDish(1L, dish)
+        );
+
+        assertEquals(DomainErrorCode.INVALID_DISH_DATA, exception.getCode());
+        assertEquals(1, exception.getErrors().size());
+        assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.DESCRIPTION_REQUIRED));
+    }
+
     private DishModel buildValidDish() {
         DishModel dish = new DishModel();
         dish.setName("Bandeja Paisa");

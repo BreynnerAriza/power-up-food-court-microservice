@@ -6,4 +6,6 @@ public interface IDishServicePort {
 
     void saveDish(DishModel dishModel);
 
+    void updateDish(Long dishId, DishModel dishModel);
+
 }

@@ -13,6 +13,8 @@ public final class DishConstants {
         }
 
         public static final String DISH_DATA_REQUIRED = "Dish data is required.";
+        public static final String DISH_ID_REQUIRED = "Dish ID is required.";
+        public static final String DISH_NOT_FOUND = "Dish with id '%d' does not exist.";
 
         public static final String NAME_REQUIRED = "Name is required.";
 
