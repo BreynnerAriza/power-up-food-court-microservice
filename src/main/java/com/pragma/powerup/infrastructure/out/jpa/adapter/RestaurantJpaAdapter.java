@@ -25,4 +25,9 @@ public class RestaurantJpaAdapter implements IRestaurantPersistencePort {
         return restaurantRepository.existsByNit(nit);
     }
 
+    @Override
+    public boolean existsById(Long id) {
+        return restaurantRepository.existsById(id);
+    }
+
 }

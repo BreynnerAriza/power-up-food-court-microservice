@@ -79,6 +79,28 @@ class RestaurantJpaAdapterTest {
         verify(restaurantRepository).existsByNit("900123456");
     }
 
+    @Test
+    @DisplayName("Should return true when restaurant ID exists in repository")
+    void existsById_ShouldReturnTrue_WhenRestaurantExists() {
+        when(restaurantRepository.existsById(1L)).thenReturn(true);
+
+        boolean result = restaurantJpaAdapter.existsById(1L);
+
+        assertTrue(result);
+        verify(restaurantRepository).existsById(1L);
+    }
+
+    @Test
+    @DisplayName("Should return false when restaurant ID does not exist in repository")
+    void existsById_ShouldReturnFalse_WhenRestaurantDoesNotExist() {
+        when(restaurantRepository.existsById(1L)).thenReturn(false);
+
+        boolean result = restaurantJpaAdapter.existsById(1L);
+
+        assertFalse(result);
+        verify(restaurantRepository).existsById(1L);
+    }
+
     private RestaurantModel buildRestaurantModel(Long id) {
         RestaurantModel restaurant = new RestaurantModel();
         restaurant.setId(id);

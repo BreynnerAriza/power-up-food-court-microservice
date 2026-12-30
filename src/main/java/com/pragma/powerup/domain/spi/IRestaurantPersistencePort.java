@@ -8,4 +8,6 @@ public interface IRestaurantPersistencePort {
 
     boolean existsNit(String nit);
 
+    boolean existsById(Long id);
+
 }
