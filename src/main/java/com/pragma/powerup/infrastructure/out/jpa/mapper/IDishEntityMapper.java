@@ -17,4 +17,8 @@ public interface IDishEntityMapper {
     @Mapping(target = "restaurant.id", source = "restaurantId")
     DishEntity toEntity(DishModel dishModel);
 
+    @Mapping(target = "categoryId", source = "category.id")
+    @Mapping(target = "restaurantId", source = "restaurant.id")
+    DishModel toModel(DishEntity dishEntity);
+
 }

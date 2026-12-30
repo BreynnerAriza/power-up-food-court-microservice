@@ -13,7 +13,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +45,39 @@ class DishJpaAdapterTest {
 
         verify(dishEntityMapper).toEntity(dishModel);
         verify(dishRepository).save(dishEntity);
+    }
+
+    @Test
+    @DisplayName("Should return mapped dish model when dish exists in repository")
+    void findById_ShouldReturnDishModel_WhenDishExists() {
+        DishEntity dishEntity = buildDishEntity();
+        dishEntity.setId(1L);
+        DishModel expectedModel = buildDishModel();
+        expectedModel.setId(1L);
+
+        when(dishRepository.findById(1L)).thenReturn(Optional.of(dishEntity));
+        when(dishEntityMapper.toModel(dishEntity)).thenReturn(expectedModel);
+
+        Optional<DishModel> result = dishJpaAdapter.findById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(1L, result.get().getId());
+        assertEquals(expectedModel.getName(), result.get().getName());
+        assertEquals(expectedModel.getPrice(), result.get().getPrice());
+        verify(dishRepository).findById(1L);
+        verify(dishEntityMapper).toModel(dishEntity);
+    }
+
+    @Test
+    @DisplayName("Should return empty optional when dish does not exist in repository")
+    void findById_ShouldReturnEmptyOptional_WhenDishDoesNotExist() {
+        when(dishRepository.findById(99L)).thenReturn(Optional.empty());
+
+        Optional<DishModel> result = dishJpaAdapter.findById(99L);
+
+        assertTrue(result.isEmpty());
+        verify(dishRepository).findById(99L);
+        verifyNoInteractions(dishEntityMapper);
     }
 
     private DishModel buildDishModel() {

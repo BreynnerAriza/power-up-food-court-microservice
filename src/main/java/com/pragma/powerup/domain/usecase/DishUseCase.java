@@ -36,6 +36,20 @@ public class DishUseCase implements IDishServicePort {
         dishPersistencePort.saveDish(dishModel);
     }
 
+    @Override
+    public void updateDish(Long dishId, DishModel dishModel) {
+        DishValidator.validateUpdateDish(dishId, dishModel);
+        DishModel existingDish = dishPersistencePort.findById(dishId).orElseThrow(
+                () -> new ResourceNotFoundException(
+                        DomainErrorCode.DISH_NOT_FOUND,
+                        String.format(DishConstants.ErrorMessages.DISH_NOT_FOUND, dishId)
+                )
+        );
+        existingDish.updateDetails(dishModel.getPrice(), dishModel.getDescription());
+
+        dishPersistencePort.saveDish(existingDish);
+    }
+
     private void validateRestaurantExists(Long restaurantId) {
         if (!restaurantPersistencePort.existsById(restaurantId)) {
             throw new ResourceNotFoundException(

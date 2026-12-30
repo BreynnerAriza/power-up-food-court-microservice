@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -138,6 +140,82 @@ class DishUseCaseTest {
         verify(restaurantPersistencePort).existsById(dish.getRestaurantId());
         verify(categoryPersistencePort).existsById(dish.getCategoryId());
         verify(dishPersistencePort, never()).saveDish(any());
+    }
+
+    @Test
+    @DisplayName("Should update only price and description when dish exists and update data is valid")
+    void updateDish_ShouldUpdateOnlyPriceAndDescription_WhenDishExists() {
+        DishModel existingDish = buildValidDish();
+        existingDish.setId(10L);
+        existingDish.setActive(true);
+
+        DishModel updateRequest = new DishModel();
+        updateRequest.setPrice(38000);
+        updateRequest.setDescription("Nueva descripcion");
+        updateRequest.setName("Nombre ignorado");
+        updateRequest.setImageUrl("https://example.com/ignored.png");
+        updateRequest.setCategoryId(99L);
+        updateRequest.setRestaurantId(99L);
+        updateRequest.setActive(false);
+
+        ArgumentCaptor<DishModel> dishCaptor = ArgumentCaptor.forClass(DishModel.class);
+
+        when(dishPersistencePort.findById(10L)).thenReturn(Optional.of(existingDish));
+
+        dishUseCase.updateDish(10L, updateRequest);
+
+        verify(dishPersistencePort).findById(10L);
+        verify(dishPersistencePort).saveDish(dishCaptor.capture());
+
+        DishModel savedArgument = dishCaptor.getValue();
+        assertEquals(10L, savedArgument.getId());
+        assertEquals(38000, savedArgument.getPrice());
+        assertEquals("Nueva descripcion", savedArgument.getDescription());
+        assertEquals("Bandeja Paisa", savedArgument.getName());
+        assertEquals("https://example.com/bandeja-paisa.png", savedArgument.getImageUrl());
+        assertEquals(1L, savedArgument.getCategoryId());
+        assertEquals(2L, savedArgument.getRestaurantId());
+        assertTrue(savedArgument.getActive());
+        verifyNoInteractions(restaurantPersistencePort, categoryPersistencePort);
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException without calling ports when update data is invalid")
+    void updateDish_ShouldThrowInvalidDataException_WhenUpdateDataIsInvalid() {
+        DishModel invalidUpdate = new DishModel();
+        invalidUpdate.setPrice(-500);
+        invalidUpdate.setDescription(" ");
+
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> dishUseCase.updateDish(10L, invalidUpdate)
+        );
+
+        assertEquals(DomainErrorCode.INVALID_DISH_DATA, exception.getCode());
+        assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.PRICE_MUST_BE_POSITIVE));
+        assertTrue(exception.getErrors().contains(DishConstants.ErrorMessages.DESCRIPTION_REQUIRED));
+        verifyNoInteractions(dishPersistencePort, restaurantPersistencePort, categoryPersistencePort);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when dish to update does not exist")
+    void updateDish_ShouldThrowResourceNotFoundException_WhenDishDoesNotExist() {
+        DishModel updateRequest = new DishModel();
+        updateRequest.setPrice(38000);
+        updateRequest.setDescription("Nueva descripcion");
+
+        when(dishPersistencePort.findById(10L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> dishUseCase.updateDish(10L, updateRequest)
+        );
+
+        assertEquals(DomainErrorCode.DISH_NOT_FOUND, exception.getCode());
+        assertEquals(String.format(DishConstants.ErrorMessages.DISH_NOT_FOUND, 10L), exception.getMessage());
+        verify(dishPersistencePort).findById(10L);
+        verify(dishPersistencePort, never()).saveDish(any());
+        verifyNoInteractions(restaurantPersistencePort, categoryPersistencePort);
     }
 
     private DishModel buildValidDish() {

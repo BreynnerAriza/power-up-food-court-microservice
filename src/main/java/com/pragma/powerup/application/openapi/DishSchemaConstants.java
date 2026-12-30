@@ -13,6 +13,7 @@ public final class DishSchemaConstants {
         }
 
         public static final String CREATE_DISH_REQUEST_DESCRIPTION = "Request model for creating a dish";
+        public static final String UPDATE_DISH_REQUEST_DESCRIPTION = "Request model for updating a dish price and description";
 
     }
 
