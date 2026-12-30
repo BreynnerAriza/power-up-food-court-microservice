@@ -2,6 +2,7 @@ package com.pragma.powerup.infrastructure.exceptionhandler;
 
 import com.pragma.powerup.domain.exception.InvalidDataException;
 import com.pragma.powerup.domain.exception.ResourceAlreadyExistsException;
+import com.pragma.powerup.domain.exception.ResourceNotFoundException;
 import com.pragma.powerup.infrastructure.out.gateway.exception.ExternalServiceException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,11 @@ public class ControllerAdvisor {
     private static final String CODE_PROPERTY = "code";
     private static final String TIMESTAMP_PROPERTY = "timestamp";
     private static final String MALFORMED_JSON_MESSAGE = "The request body is invalid or does not have a properly structured JSON format.";
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleResourceNotFoundException(ResourceNotFoundException ex) {
+        return buildResponse(ex.getMessage(), ExceptionResponse.NO_DATA_FOUND, ex.getCode().name());
+    }
 
     @ExceptionHandler(ResourceAlreadyExistsException.class)
     public ResponseEntity<ProblemDetail> handleResourceAlreadyExistsException(ResourceAlreadyExistsException ex) {

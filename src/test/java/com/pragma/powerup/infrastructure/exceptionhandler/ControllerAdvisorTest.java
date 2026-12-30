@@ -1,9 +1,11 @@
 package com.pragma.powerup.infrastructure.exceptionhandler;
 
+import com.pragma.powerup.domain.constants.DishConstants;
 import com.pragma.powerup.domain.constants.RestaurantConstants;
 import com.pragma.powerup.domain.exception.DomainErrorCode;
 import com.pragma.powerup.domain.exception.InvalidDataException;
 import com.pragma.powerup.domain.exception.ResourceAlreadyExistsException;
+import com.pragma.powerup.domain.exception.ResourceNotFoundException;
 import com.pragma.powerup.infrastructure.out.gateway.exception.ExternalServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +33,28 @@ class ControllerAdvisorTest {
     @BeforeEach
     void setUp() {
         controllerAdvisor = new ControllerAdvisor();
+    }
+
+    @Test
+    @DisplayName("Should return 404 problem detail with domain code when ResourceNotFoundException is thrown")
+    void handleResourceNotFoundException_ShouldReturn404_WhenExceptionIsThrown() {
+        String message = String.format(DishConstants.ErrorMessages.CATEGORY_NOT_FOUND, 99L);
+        ResourceNotFoundException exception = new ResourceNotFoundException(
+                DomainErrorCode.CATEGORY_NOT_FOUND,
+                message
+        );
+
+        ResponseEntity<ProblemDetail> response = controllerAdvisor.handleResourceNotFoundException(exception);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(HttpStatus.NOT_FOUND.value(), response.getBody().getStatus());
+        assertEquals(ExceptionResponse.NO_DATA_FOUND.getTitle(), response.getBody().getTitle());
+        assertEquals(ExceptionResponse.NO_DATA_FOUND.getTypeUri(), response.getBody().getType());
+        assertEquals(message, response.getBody().getDetail());
+        assertNotNull(response.getBody().getProperties());
+        assertEquals(DomainErrorCode.CATEGORY_NOT_FOUND.name(), response.getBody().getProperties().get("code"));
+        assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 
     @Test
